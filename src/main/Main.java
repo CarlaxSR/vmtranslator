@@ -1,0 +1,41 @@
+package main;
+
+import codewriter.CodeWriter;
+import java.io.File;
+import java.io.IOException;
+import parser.CommandType;
+import parser.Parser;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        if (args.length == 0) {
+            System.out.println("Uso: java -cp out main.Main <arquivo.vm ou diretorio>");
+            return;
+        }
+
+        File input = new File(args[0]);
+        File output = new File(input.getAbsolutePath().replaceAll("\\.vm$", ".asm"));
+
+        CodeWriter cw = new CodeWriter(output);
+        translateFile(input, cw);
+        cw.close();
+        System.out.println("Gerado: " + output.getAbsolutePath());
+    }
+
+    private static void translateFile(File vmFile, CodeWriter cw) throws IOException {
+        cw.setFileName(vmFile.getName().replaceAll("\\.vm$", ""));
+        Parser p = new Parser(vmFile);
+
+        while (p.hasMoreCommands()) {
+            p.advance();
+            cw.writeComment(p.rawCommand());
+            CommandType type = p.commandType();
+
+            switch (type) {
+                case C_ARITHMETIC -> cw.writeArithmetic(p.arg1());
+                case C_PUSH       -> cw.writePush(p.arg1(), p.arg2());
+                case C_POP        -> cw.writePop(p.arg1(), p.arg2());
+            }
+        }
+    }
+}
