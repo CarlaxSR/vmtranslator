@@ -75,16 +75,55 @@ public class CodeWriter {
             writeLine("(" + endLabel + ")");
         }
 
+    private String basePointer(String segment) {
+        return switch (segment) {
+            case "local"    -> "LCL";
+            case "argument" -> "ARG";
+            case "this"     -> "THIS";
+            case "that"     -> "THAT";
+            default         -> null;
+        };
+    }
+
     public void writePush(String segment, int index) throws IOException {
+        String base = basePointer(segment);
         if (segment.equals("constant")) {
             writeLine("@" + index);
             writeLine("D=A");
+            pushD();
+        } else if (base != null) {
+            writeLine("@" + index);
+            writeLine("D=A");
+            writeLine("@" + base);
+            writeLine("A=M+D");
+            writeLine("D=M");
+            pushD();
+        } else if (segment.equals("temp")) {
+            writeLine("@" + (5 + index));
+            writeLine("D=M");
             pushD();
         }
     }
 
     public void writePop(String segment, int index) throws IOException {
-        // Implementado nos próximos commits
+        String base = basePointer(segment);
+        if (base != null) {
+            writeLine("@" + index);
+            writeLine("D=A");
+            writeLine("@" + base);
+            writeLine("D=M+D");
+            writeLine("@R13");
+            writeLine("M=D");
+            popToD();
+            writeLine("@R13");
+            writeLine("A=M");
+            writeLine("M=D");
+        }
+        else if (segment.equals("temp"))
+        {popToD();
+            writeLine("@"+ (5 + index));
+            writeLine("M=D");
+        }
     }
 
     public void close() throws IOException {
