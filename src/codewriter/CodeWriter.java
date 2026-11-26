@@ -95,11 +95,19 @@ public class CodeWriter {
             writeLine("@" + index);
             writeLine("D=A");
             writeLine("@" + base);
-            writeLine("A=M+D");
+            writeLine("A=D+M");
             writeLine("D=M");
             pushD();
         } else if (segment.equals("temp")) {
             writeLine("@" + (5 + index));
+            writeLine("D=M");
+            pushD();
+        } else if (segment.equals("pointer")) {
+            writeLine(index == 0 ? "@THIS" : "@THAT");
+            writeLine("D=M");
+            pushD();
+        } else if (segment.equals("static")) {
+            writeLine("@" + fileName + "." + index);
             writeLine("D=M");
             pushD();
         }
@@ -111,7 +119,7 @@ public class CodeWriter {
             writeLine("@" + index);
             writeLine("D=A");
             writeLine("@" + base);
-            writeLine("D=M+D");
+            writeLine("D=D+M");
             writeLine("@R13");
             writeLine("M=D");
             popToD();
@@ -122,6 +130,14 @@ public class CodeWriter {
         else if (segment.equals("temp"))
         {popToD();
             writeLine("@"+ (5 + index));
+            writeLine("M=D");
+        } else if (segment.equals("pointer")) {
+            popToD();
+            writeLine(index == 0 ? "@THIS" : "@THAT");
+            writeLine("M=D");
+        } else if (segment.equals("static")) {
+            popToD();
+            writeLine("@" + fileName + "." + index);
             writeLine("M=D");
         }
     }
