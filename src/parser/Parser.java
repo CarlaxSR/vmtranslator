@@ -27,6 +27,12 @@ public class Parser {
         return switch (cmd) {
             case "push" -> new Command(line, CommandType.C_PUSH, tokens[1], Integer.parseInt(tokens[2]));
             case "pop"  -> new Command(line, CommandType.C_POP, tokens[1], Integer.parseInt(tokens[2]));
+            case "label"    -> new Command(line, CommandType.C_LABEL, tokens[1], -1);
+            case "goto"     -> new Command(line, CommandType.C_GOTO, tokens[1], -1);
+            case "if-goto"  -> new Command(line, CommandType.C_IF, tokens[1], -1);
+            case "function" -> new Command(line, CommandType.C_FUNCTION, tokens[1], Integer.parseInt(tokens[2]));
+            case "call"     -> new Command(line, CommandType.C_CALL, tokens[1], Integer.parseInt(tokens[2]));
+            case "return"   -> new Command(line, CommandType.C_RETURN, "", -1);
             default     -> new Command(line, CommandType.C_ARITHMETIC, cmd, -1);
         };
     }
