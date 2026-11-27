@@ -35,6 +35,9 @@ public class Main {
                 case C_ARITHMETIC -> cw.writeArithmetic(p.arg1());
                 case C_PUSH       -> cw.writePush(p.arg1(), p.arg2());
                 case C_POP        -> cw.writePop(p.arg1(), p.arg2());
+                case C_LABEL -> cw.writeLabel(p.arg1());
+                case C_GOTO  -> cw.writeGoto(p.arg1());
+                case C_IF    -> cw.writeIf(p.arg1());
             }
         }
     }

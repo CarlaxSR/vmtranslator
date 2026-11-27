@@ -8,6 +8,26 @@ public class CodeWriter {
     private final FileWriter writer;
     private String fileName = "";
     private int labelCounter = 0;
+    private String currentFunction = "";
+
+    private String scopedLabel(String label) {
+        return currentFunction.isEmpty() ? label : currentFunction + "$" + label;
+    }
+
+    public void writeLabel(String label) throws IOException {
+        writeLine("(" + scopedLabel(label) + ")");
+    }
+
+    public void writeGoto(String label) throws IOException {
+        writeLine("@" + scopedLabel(label));
+        writeLine("0;JMP");
+    }
+
+    public void writeIf(String label) throws IOException {
+        popToD();
+        writeLine("@" + scopedLabel(label));
+        writeLine("D;JNE");
+    }
 
     public CodeWriter(File outputFile) throws IOException{
         this.writer = new FileWriter(outputFile);
