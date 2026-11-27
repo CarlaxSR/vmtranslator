@@ -38,6 +38,8 @@ public class Main {
                 case C_LABEL -> cw.writeLabel(p.arg1());
                 case C_GOTO  -> cw.writeGoto(p.arg1());
                 case C_IF    -> cw.writeIf(p.arg1());
+                case C_FUNCTION -> cw.writeFunction(p.arg1(), p.arg2());
+                case C_RETURN   -> cw.writeReturn();
             }
         }
     }

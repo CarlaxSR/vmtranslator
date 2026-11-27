@@ -162,6 +162,57 @@ public class CodeWriter {
         }
     }
 
+    public void writeFunction(String funcName, int nVars) throws IOException {
+        this.currentFunction = funcName;
+        writeLine("(" + funcName + ")");
+        for (int i = 0; i < nVars; i++) {
+            writeLine("@0");
+            writeLine("D=A");
+            pushD();
+        }
+    }
+
+    public void writeReturn() throws IOException {
+        // endFrame (R13) = LCL
+        writeLine("@LCL");
+        writeLine("D=M");
+        writeLine("@R13");
+        writeLine("M=D");
+
+        // retAddr (R14) = *(endFrame - 5)
+        writeLine("@5");
+        writeLine("A=D-A");
+        writeLine("D=M");
+        writeLine("@R14");
+        writeLine("M=D");
+
+        // *ARG = pop()
+        popToD();
+        writeLine("@ARG");
+        writeLine("A=M");
+        writeLine("M=D");
+
+        // SP = ARG + 1
+        writeLine("@ARG");
+        writeLine("D=M+1");
+        writeLine("@SP");
+        writeLine("M=D");
+
+        // Restaura THAT, THIS, ARG, LCL
+        for (String seg : new String[]{"THAT", "THIS", "ARG", "LCL"}) {
+            writeLine("@R13");
+            writeLine("AM=M-1");
+            writeLine("D=M");
+            writeLine("@" + seg);
+            writeLine("M=D");
+        }
+
+        // goto retAddr
+        writeLine("@R14");
+        writeLine("A=M");
+        writeLine("0;JMP");
+    }
+
     public void close() throws IOException {
         writer.close();
     }
