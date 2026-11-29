@@ -40,6 +40,7 @@ public class Main {
                 case C_IF    -> cw.writeIf(p.arg1());
                 case C_FUNCTION -> cw.writeFunction(p.arg1(), p.arg2());
                 case C_RETURN   -> cw.writeReturn();
+                case C_CALL -> cw.writeCall(p.arg1(), p.arg2());
             }
         }
     }

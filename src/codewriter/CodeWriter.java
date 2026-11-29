@@ -9,6 +9,55 @@ public class CodeWriter {
     private String fileName = "";
     private int labelCounter = 0;
     private String currentFunction = "";
+    private int callCounter = 0;
+
+    public void writeInit() throws IOException {
+        writeComment("Bootstrap");
+        writeLine("@256");
+        writeLine("D=A");
+        writeLine("@SP");
+        writeLine("M=D");
+        writeCall("Sys.init", 0);
+    }
+
+    public void writeCall(String funcName, int nArgs) throws IOException {
+        String retLabel = funcName + "$ret." + (callCounter++);
+
+        // push retLabel
+        writeLine("@" + retLabel);
+        writeLine("D=A");
+        pushD();
+
+        // push LCL, ARG, THIS, THAT
+        for (String seg : new String[]{"LCL", "ARG", "THIS", "THAT"}) {
+            writeLine("@" + seg);
+            writeLine("D=M");
+            pushD();
+        }
+
+        // ARG = SP - 5 - nArgs
+        writeLine("@SP");
+        writeLine("D=M");
+        writeLine("@5");
+        writeLine("D=D-A");
+        writeLine("@" + nArgs);
+        writeLine("D=D-A");
+        writeLine("@ARG");
+        writeLine("M=D");
+
+        // LCL = SP
+        writeLine("@SP");
+        writeLine("D=M");
+        writeLine("@LCL");
+        writeLine("M=D");
+
+        // goto funcName
+        writeLine("@" + funcName);
+        writeLine("0;JMP");
+
+        // (retLabel)
+        writeLine("(" + retLabel + ")");
+    }
 
     private String scopedLabel(String label) {
         return currentFunction.isEmpty() ? label : currentFunction + "$" + label;
