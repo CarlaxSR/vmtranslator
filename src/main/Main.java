@@ -14,12 +14,34 @@ public class Main {
         }
 
         File input = new File(args[0]);
-        File output = new File(input.getAbsolutePath().replaceAll("\\.vm$", ".asm"));
 
-        CodeWriter cw = new CodeWriter(output);
-        translateFile(input, cw);
-        cw.close();
-        System.out.println("Gerado: " + output.getAbsolutePath());
+        if (input.isFile() && input.getName().endsWith(".vm")) {
+            File output = new File(input.getAbsolutePath().replaceAll("\\.vm$", ".asm"));
+            CodeWriter cw = new CodeWriter(output);
+            translateFile(input, cw);
+            cw.close();
+            System.out.println("Gerado: " + output.getAbsolutePath());
+        } else if (input.isDirectory()) {
+            File[] vmFiles = input.listFiles((dir, name) -> name.endsWith(".vm"));
+            if (vmFiles == null || vmFiles.length == 0) {
+                System.out.println("Nenhum arquivo .vm encontrado em: " + input.getPath());
+                return;
+            }
+            java.util.Arrays.sort(vmFiles);
+            boolean hasSys = java.util.Arrays.stream(vmFiles)
+                    .anyMatch(f -> f.getName().equals("Sys.vm"));
+
+            File output = new File(input, input.getName() + ".asm");
+            CodeWriter cw = new CodeWriter(output);
+            if (hasSys) {
+                cw.writeInit();
+            }
+            for (File vmFile : vmFiles) {
+                translateFile(vmFile, cw);
+            }
+            cw.close();
+            System.out.println("Gerado: " + output.getAbsolutePath());
+        }
     }
 
     private static void translateFile(File vmFile, CodeWriter cw) throws IOException {

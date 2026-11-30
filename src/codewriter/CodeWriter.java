@@ -21,7 +21,8 @@ public class CodeWriter {
     }
 
     public void writeCall(String funcName, int nArgs) throws IOException {
-        String retLabel = funcName + "$ret." + (callCounter++);
+        String caller = currentFunction.isEmpty() ? "Bootstrap" : currentFunction;
+        String retLabel = caller + "$ret." + (callCounter++);
 
         // push retLabel
         writeLine("@" + retLabel);
