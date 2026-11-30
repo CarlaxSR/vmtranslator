@@ -7,7 +7,7 @@ Tradutor completo da linguagem VM para Assembly Hack (Projects 07 e 08 do Nand2T
 - Marcos Davi Taveira de Sousa - Matrícula: 20260001197
 
 ## Vídeo de Demonstração
-- [Assistir à Demonstração Completa](LINK-DO-VIDEO)
+- [Assistir à Demonstração Completa]((https://drive.google.com/file/d/1ZczFBVf8vVN1RqFqOdWegQlLBrQ7d2wC/view?usp=sharing))
 
 ## Linguagem e Versão
 - **Java (JDK 17+)** — escolhida pela continuidade do ecossistema usado no JackCompiler e pela tipagem estática (`enum` e `record`) na modelagem dos comandos VM.
